@@ -1,0 +1,17 @@
+# Data dan hasil tidak ikut repo: Anda menaruh data sendiri dan menjalankan semuanya.
+data/raw/antam/*
+data/raw/bis/*
+data/raw/jisdor/*
+!data/raw/*/README.md
+data/downloads/
+data/frozen/
+data_synthetic*/
+outputs*/
+# bobot model, cache, notebook yang sudah dijalankan
+*.weights.h5
+*.keras
+__pycache__/
+.ipynb_checkpoints/
+executed*/
+.venv/
+*.pyc
