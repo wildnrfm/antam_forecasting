@@ -5,15 +5,11 @@
 | | |
 |:---|:---|
 | Peneliti | Muhammad Wildan Arif Maulana, S1 Teknik Informatika, Universitas Negeri Surabaya |
-| Pembimbing | Bu Yuni Yamasari |
+| Pembimbing | Yuni Yamasari, M.T. |
 | Protokol / konfigurasi / data | `fiks-timing-content` / `c8cff241aa8e` / `9506ff7e98d3` (data beku `8615e8ff24af`) |
 | Run selesai | 25 November 2026, pukul 01.44 WIB |
 | Dasar angka | paket `hasil_ringkas.zip`: tabel, JSON, gambar, catatan keluaran notebook, 1.201 berkas sel, dan data beku |
 | Jurnal acuan | Bao dkk. (2026), *Expert Systems with Applications* 298, 129594 (DPformer) |
-
-> **Status: hasil aman dipakai.** Pemeriksaan akhir notebook 12 lulus (28 lulus, 0 gagal, 3 catatan informasi). Seluruh 1.201 sel lengkap. Saya juga melatih ulang 42 sel ML dan Structural dari data beku: 39 sel sama sampai 12 angka di belakang koma, 3 sel selisihnya di bawah 0,06 %. Rincian ada di Bagian 2.
->
-> Yang perlu dibaca dengan teliti bukan soal keamanan, tetapi **cara menyimpulkan**: baca Bagian 1 dan Bagian 13 sebelum menulis bab hasil atau bertemu Bu Yuni.
 
 ## Daftar isi
 
@@ -54,13 +50,13 @@ Catatan bentuk angka: koma desimal (0,419), titik ribuan (1.201). MSE yang dimak
 ### 1.2 Delapan pesan utama
 
 1. **Isi informasi berpengaruh sangat besar, tetapi hanya pada W2 dan hanya pada horizon pendek.** Median MSE turun sekitar **58 %** pada h = 1 (rasio 0,419), sekitar 7,6 % pada h = 5 (0,924), sekitar 2,6 % pada h = 10 (0,974), dan hilang pada h = 20 dan h = 30 (0,998 dan 1,011). Pada h = 1, 21 dari 21 model membaik dan semuanya lolos uji. Dalam rupiah: median MAE harga turun dari Rp 13.973 menjadi Rp 8.747 per gram (deskriptif).
-2. **Mengapa sebesar itu, dan cara jujur menyebutnya.** Pada W2, titik ramal hari d dibaca pukul 06.00 WIB hari berikutnya, setelah penutupan New York hari d. Target h = 1 (harga pembaruan pertama hari d+1) baru diumumkan sekitar 08.15–08.30. Jadi pada h = 1, W2 praktis **nowcast semalam**: model melihat gerak emas semalam beberapa jam sebelum Antam memperbarui harga. Ini bukan kebocoran (audit kelahiran 0 pelanggaran, uji mutasi 30 dari 30 lolos, plasebo 0,998), tetapi dalam tulisan sebut W2 sebagai "informasi sampai 06.00 WIB hari berikutnya", jangan sebagai "ramalan satu hari ke depan" tanpa penjelasan.
+2. **Mengapa sebesar itu, dan cara jujur menyebutnya.** Pada W2, titik ramal hari d dibaca pukul 06.00 WIB hari berikutnya, setelah penutupan New York hari d. Target h = 1 (harga pembaruan pertama hari d+1) baru diumumkan sekitar 08.15–08.30. Jadi pada h = 1, W2 praktis **nowcast semalam**: model melihat gerak emas semalam beberapa jam sebelum Antam memperbarui harga. Ini bukan kebocoran (audit kelahiran 0 pelanggaran, uji mutasi 30 dari 30 lolos, plasebo 0,998), tetapi dalam penulisan W2 perlu disebut sebagai "informasi sampai 06.00 WIB hari berikutnya", bukan sekadar "ramalan satu hari ke depan" tanpa penjelasan.
 3. **Efek waktu murni kecil; efek waktu menjadi besar hanya bila emas dunia ikut dibaca.** Tanpa emas dunia (4 vs 2) rasionya 0,954, tepat di ambang 0,95. Dengan emas dunia (5 vs 3) rasionya 0,384. Artinya waktu "membuka" nilai informasi emas. Aturan terkunci menyebut Q1 tidak didukung. Walk-forward memberi gambaran lebih kuat (4 vs 2: median 0,876, 6 dari 6 blok di bawah 1) dan uji Clark–West meloloskan 19 dari 21 model, tetapi keduanya pelengkap, bukan pengganti aturan.
 4. **Pada W1, emas dunia tidak menambah apa pun** (3 vs 2 = 1,005; 0 model lolos). Harga Antam pembaruan pertama hari itu sudah memuat gerak emas semalam, jadi membaca emas yang sama tidak menambah informasi.
 5. **Formula Structural (return GC, return JISDOR, premium) kalah pada h = 1** di desain 5: peringkat 17 dari 22, MSE 4,72×10⁻⁵ lawan 3,31×10⁻⁵ (BiLSTM). Pada h = 5 ia kompetitif (peringkat 2 dari 22), tetapi hampir semua model berada dalam MCS sehingga ujinya tidak tajam.
 6. **Peringkat model tidak stabil; tidak ada model yang unggul konsisten.** Desain menjelaskan 91,2 % varians log-MSE pada h = 1, model hanya 2,4 %. Korelasi peringkat desain 4 dan desain 5 pada h = 1 hanya 0,29 (gabungan) dan −0,26 (ML). DPformer bukan juara (peringkat 18 dari 21 pada desain 5, h = 1), dan pada h = 1 satu dari lima seed-nya gagal belajar. Transformer paling lemah hampir di semua sel.
 7. **Shapley menunjuk emas dunia sebagai pendorong utama pada h = 1:** blok emas dunia + premium memuat 53 % (DPformer), 57 % (GRU), dan 75 % (CatBoost) dari total kontribusi. Ini penjelasan perilaku model, bukan bukti sebab-akibat.
-8. **Batas yang harus ditulis di keterbatasan:** satu periode uji (Juli 2023–Juli 2026, reli kuat), jumlah observasi independen turun dari 782 (h = 1) menjadi 26 (h = 30), ambang keputusan bukan pra-registrasi murni, dan target jurnal (Scopus Q2) hanya rencana yang berdasar ambang Pilot 0.
+8. **Batas yang perlu ditulis di keterbatasan:** satu periode uji (Juli 2023–Juli 2026, reli kuat), jumlah observasi independen turun dari 782 (h = 1) menjadi 26 (h = 30), ambang keputusan bukan pra-registrasi murni, dan target jurnal (Scopus Q2) hanya rencana yang berdasar ambang Pilot 0.
 
 ### 1.3 Satu kalimat untuk abstrak
 
@@ -80,15 +76,15 @@ Catatan bentuk angka: koma desimal (0,419), titik ribuan (1.201). MSE yang dimak
 | 4 | Data uji tidak dipakai di Pilot 0 | Salinan data Pilot 0 berisi 0 baris uji (baris terakhir 24 Juli 2023; origin uji pertama 25 Juli 2023) |
 | 5 | Urutan protokol | Jam dikunci 23 Nov 12.35, MOSSA selesai (24 Nov 06.35 dan 15.12) **sebelum** sel utama dihitung (mulai 24 Nov 15.33). Pilihan tiga model perwakilan ditulis 21.59 dari MSE **validasi**, keputusan terkunci ditulis 21.59, keputusan jumlah seed ditulis 22.35 dan sel seed pertama baru selesai 22.41 |
 | 6 | Rekomputasi independen di notebook 12 | 47 perbandingan (metrik, rasio, DM-HLN, Clark–West, BH, MCS, peringkat, varians, plasebo, Structural): **0 berbeda** |
-| 7 | Reproduksi saya di luar proyekmu | Sidik data dan keenam sidik desain **sama persis**. Saya melatih ulang 42 sel (ML dan Structural, h = 1 dan 5) dari data beku di paket: 39 sel selisih relatif ≤ 10⁻¹², 3 sel (XGBoost dan LightGBM, h = 1) selisih ≤ 0,052 % (urutan thread pustaka; tidak mengubah kesimpulan apa pun) |
+| 7 | Reproduksi independen di luar proyek | Sidik data dan keenam sidik desain **sama persis**. Sebanyak 42 sel (ML dan Structural, h = 1 dan 5) dilatih ulang dari data beku di paket: 39 sel selisih relatif ≤ 10⁻¹², 3 sel (XGBoost dan LightGBM, h = 1) selisih ≤ 0,052 % (urutan thread pustaka; tidak mengubah kesimpulan apa pun) |
 | 8 | Audit kelahiran dan uji mutasi | 0 nilai eksternal dipakai terlalu awal di semua desain; 30 dari 30 uji mutasi lolos (Bagian 5.4) |
 | 9 | Kewajaran angka | Akar MSE return h = 1 sekitar 1 % per hari pada desain tanpa emas semalam, turun ke 0,58–0,64 % pada desain 5. Pola yang sama muncul pada keluarga DL dan ML. Tidak ada sel dengan ramalan konstan |
-| 10 | Gambar | 25 berkas PNG ada. Gambar yang saya buka (garis waktu informasi, efek per horizon) terbaca jelas, berlabel bahasa Inggris, dan angkanya cocok dengan tabel |
+| 10 | Gambar | 25 berkas PNG ada. Gambar yang diperiksa (garis waktu informasi, efek per horizon) terbaca jelas, berlabel bahasa Inggris, dan angkanya cocok dengan tabel |
 
-### 2.2 Yang tidak saya periksa
+### 2.2 Yang tidak diperiksa secara independen
 
-- **Kesesuaian unduhan mentah dengan situs sumber** (Yahoo, FRED, BIS, JISDOR, grafik Antam). Sidik hanya menjamin salinan beku yang dipakai konsisten di seluruh run. Kewajaran isinya diperiksa oleh gerbang data (rentang, duplikat, celah, korelasi GC–GLD 0,903, kecocokan JISDOR dengan USDIDR, spot-check Antam 10 tanggal), tetapi saya tidak mencocokkannya ulang dengan situs sumber.
-- **Pelatihan ulang model DL.** Tidak saya ulang (butuh TensorFlow dan beberapa jam). Sel DL lolos semua pemeriksaan konsistensi dan polanya sejalan dengan ML. Model DL tidak sepenuhnya identik antar mesin, jadi jangan heran bila menjalankan ulang memberi angka DL yang sedikit berbeda.
+- **Kesesuaian unduhan mentah dengan situs sumber** (Yahoo, FRED, BIS, JISDOR, grafik Antam). Sidik hanya menjamin salinan beku yang dipakai konsisten di seluruh run. Kewajaran isinya diperiksa oleh gerbang data (rentang, duplikat, celah, korelasi GC–GLD 0,903, kecocokan JISDOR dengan USDIDR, spot-check Antam 10 tanggal), tetapi belum dicocokkan ulang secara manual dengan situs sumber.
+- **Pelatihan ulang model DL.** Tidak diulang secara independen (butuh TensorFlow dan beberapa jam). Sel DL lolos semua pemeriksaan konsistensi dan polanya sejalan dengan ML. Model DL tidak sepenuhnya identik antar mesin, sehingga menjalankan ulang di mesin lain dapat memberi angka DL yang sedikit berbeda.
 - **Kebenaran konsep statistik.** Rekomputasi independen memastikan dua implementasi memberi angka sama, bukan bahwa pilihan ujinya paling tepat.
 
 ### 2.3 Arti "aman"
@@ -99,7 +95,7 @@ Aman berarti: protokol dijalankan sesuai urutan, tidak ada baris uji bocor ke pe
 
 ## 3. Tiga pertanyaan dan aturan keputusan terkunci
 
-Tiga pertanyaan, semuanya model lawan model (tanpa model pembanding kosong). Permintaan Bu Yuni ikut tercakup: peringkat **gabungan ML+DL, hanya DL, dan hanya ML**; kontribusi yang bersih dari waktu dan isi; dan penambahan indikator makro.
+Tiga pertanyaan, semuanya model lawan model (tanpa model pembanding kosong). Permintaan pembimbing ikut tercakup: peringkat **gabungan ML+DL, hanya DL, dan hanya ML**; kontribusi yang bersih dari waktu dan isi; dan penambahan indikator makro.
 
 | Kode | Pertanyaan | Pasangan desain | Aturan keputusan (h = 1; Q3: h = 1 dan 5) |
 |:---|:---|:---|:---|
@@ -126,7 +122,7 @@ Seluruh ambang (0,95; 0,90; 11 dari 21; BH q = 0,05; MCS α = 0,10) tertanam dal
 ### 4.1 Sampel
 
 - **Sampel:** 2 November 2010 sampai 3 Agustus 2026 = **3.915 hari kerja Antam** (Senin–Jumat yang punya harga). Celah terpanjang antartanggal 13 hari (batas gerbang data 14 hari; contoh celah di atas 7 hari: 2 sampai 12 Agustus 2013 dan 25 Juli sampai 4 Agustus 2014, bertepatan dengan libur bersama Idul Fitri). Harga berkisar Rp 424.500 sampai Rp 3.168.000 per gram; perubahan harian terbesar 7,38 %.
-- **Harga Antam:** grafik resmi logammulia.com (tab Harga Beli, emas 1 gram, rupiah per gram). Ini harga yang diumumkan Antam, bukan harga transaksi. Sebutkan sumber ini di bab data. Spot-check 10 tanggal acak terhadap grafik resmi (notebook 02, 23 November 12.37): selisih relatif maksimum 0,0 (toleransi 0,1 %).
+- **Harga Antam:** grafik resmi logammulia.com (tab Harga Beli, emas 1 gram, rupiah per gram). Ini harga yang diumumkan Antam, bukan harga transaksi. Sumber ini perlu dicantumkan di bab data. Spot-check 10 tanggal acak terhadap grafik resmi (notebook 02, 23 November 12.37): selisih relatif maksimum 0,0 (toleransi 0,1 %).
 - **Stempel jam:** 742 hari (19,0 %) tidak punya jam (00:00:00) dan 6 hari berstempel di luar 06.30–16.00. Keduanya dianggap diumumkan 08.30 dan ditandai. Pada Pilot 0 (sampai akhir validasi), hanya 3 dari 2.389 hari berstempel (0,13 %) yang di luar rentang. Pada Gambar 01, pembaruan pertama digambar sekitar 08.15.
 - **Hari tanpa perubahan harga:** latih 17,3 %, validasi 10,5 %, uji 5,4 %. Harga Antam pada periode uji lebih sering berubah daripada pada periode latih, pergeseran distribusi yang perlu diingat saat membaca tingkat MSE.
 - **Awal sampel latih:** JISDOR baru terbit sejak 20 Mei 2013. Semua desain berbagi satu masa pemanasan, sehingga baris latih pertama untuk **semua** desain (termasuk desain 1 yang tidak memakai JISDOR) adalah 4 Juni 2013. Dengan begitu perbandingan antardesain memakai baris yang persis sama.
@@ -476,7 +472,7 @@ Pada h = 1, memilih desain informasi jauh lebih menentukan daripada memilih mode
 
 ## 9. Peringkat model: gabungan, DL, dan ML
 
-Permintaan Bu Yuni: tiga pandangan peringkat, yaitu gabungan 21 model, hanya 11 DL, dan hanya 10 ML. Peringkat memakai MSE return; ketiga pandangan sangat selaras satu sama lain (korelasi Spearman peringkat gabungan lawan peringkat dalam keluarga 0,92–0,997) dan peringkat MSE selaras dengan peringkat MAE harga (median Spearman 0,93; 91 % di atas 0,8; terendah 0,53 untuk ML pada desain 3, h = 5).
+Sesuai permintaan pembimbing: tiga pandangan peringkat, yaitu gabungan 21 model, hanya 11 DL, dan hanya 10 ML. Peringkat memakai MSE return; ketiga pandangan sangat selaras satu sama lain (korelasi Spearman peringkat gabungan lawan peringkat dalam keluarga 0,92–0,997) dan peringkat MSE selaras dengan peringkat MAE harga (median Spearman 0,93; 91 % di atas 0,8; terendah 0,53 untuk ML pada desain 3, h = 5).
 
 ### 9.1 Juara per desain dan horizon
 
@@ -545,7 +541,7 @@ Model yang **keluar** dari MCS 90 % (pandangan gabungan, 21 model):
 | 5 | 20 | Transformer, DLinear, SVR |
 | 5 | 30 | Transformer, SVR |
 
-MCS yang besar (14–20 dari 21) menunjukkan bahwa dengan data uji sebanyak ini sebagian besar model tidak dapat dibedakan satu sama lain secara statistik. Pada desain 5, h = 1, enam model keluar, termasuk **DPformer**, Transformer, dan PatchTST; BiLSTM tetap di dalam. Pada h = 5, **DPformer** kembali keluar bersama LSTM-Attention dan GRU-Attention. Jangan menulis "model X terbaik" tanpa menyebut bahwa ia statistik tak terbedakan dari belasan model lain.
+MCS yang besar (14–20 dari 21) menunjukkan bahwa dengan data uji sebanyak ini sebagian besar model tidak dapat dibedakan satu sama lain secara statistik. Pada desain 5, h = 1, enam model keluar, termasuk **DPformer**, Transformer, dan PatchTST; BiLSTM tetap di dalam. Pada h = 5, **DPformer** kembali keluar bersama LSTM-Attention dan GRU-Attention. Pernyataan "model X terbaik" perlu disertai catatan bahwa model tersebut secara statistik tidak terbedakan dari belasan model lain.
 
 ### 9.4 Stabilitas peringkat antar desain
 
@@ -613,7 +609,7 @@ Median rasio MSE dari 10 model ML per blok (dalam kurung: jumlah model dengan ra
 | **Median blok** | – | **0,876** (6/6 blok < 1) | **0,302** (6/6 blok < 1) | **0,380** (6/6 blok < 1) | **1,002** (2/6 blok < 1) |
 
 - **Efek isi di W2 (5 vs 4)** ada di semua blok, 0,245–0,439. Efek ini bukan milik periode uji utama saja: blok 1–3 (Juni 2020 sampai Juli 2023) mencakup periode pandemi dan kenaikan suku bunga global, jadi bukan rezim yang sama dengan periode uji utama.
-- **Efek waktu tanpa emas (4 vs 2)** ada di semua blok tetapi **melemah menjelang akhir**: 0,758; 0,855; 0,626; 0,896; 0,978; 0,959. Blok 4–6 (yang mencakup periode uji utama) berada di kisaran 0,90–0,98, selaras dengan 0,954 pada uji utama. Artinya efek waktu murni lebih besar pada blok awal dan hampir hilang pada 2024–2026. Ini penjelasan yang masuk akal mengapa Q1 gagal tipis pada uji utama; jangan ditulis sebagai efek yang stabil.
+- **Efek waktu tanpa emas (4 vs 2)** ada di semua blok tetapi **melemah menjelang akhir**: 0,758; 0,855; 0,626; 0,896; 0,978; 0,959. Blok 4–6 (yang mencakup periode uji utama) berada di kisaran 0,90–0,98, selaras dengan 0,954 pada uji utama. Artinya efek waktu murni lebih besar pada blok awal dan hampir hilang pada 2024–2026. Ini penjelasan yang masuk akal mengapa Q1 gagal tipis pada uji utama; efek ini sebaiknya tidak ditulis sebagai efek yang stabil.
 - **Emas di W1 (3 vs 2)** nyaris 1 di semua blok (0,996–1,007), tidak ada manfaat.
 
 Model perwakilan pada desain 5 (MSE ×10⁻⁵; dalam kurung: peringkat di antara ketiganya):
@@ -675,7 +671,7 @@ Seed DPformer pada h = 1:
 | 45 | 10,44 | 4,29 | 0,411 |
 | 46 | 10,39 | 10,48 | 1,009 |
 
-Pada seed 46, DPformer desain 5 tidak menemukan sinyal emas: MSE uji 10,48×10⁻⁵ (hampir sama dengan desain 4) dan loss validasi terbaik 0,905 (terstandar), lawan 0,23–0,35 pada empat seed lain, meskipun berjalan 74 epoch. Ini kegagalan pelatihan satu seed, bukan efek informasi. Dugaan (belum diuji): laju belajar 0,01 hasil MOSSA yang tinggi ikut membuat DPformer tidak stabil antar seed. Konsekuensinya, angka DPformer desain 5 pada h = 1 di seed utama (42) tampak wajar (4,83×10⁻⁵), tetapi **sebaran antar seed besar** (rata-rata 5 seed 5,8×10⁻⁵, SD 2,6×10⁻⁵). Laporkan DPformer dengan rentang seed, jangan angka satu seed.
+Pada seed 46, DPformer desain 5 tidak menemukan sinyal emas: MSE uji 10,48×10⁻⁵ (hampir sama dengan desain 4) dan loss validasi terbaik 0,905 (terstandar), lawan 0,23–0,35 pada empat seed lain, meskipun berjalan 74 epoch. Ini kegagalan pelatihan satu seed, bukan efek informasi. Dugaan (belum diuji): laju belajar 0,01 hasil MOSSA yang tinggi ikut membuat DPformer tidak stabil antar seed. Konsekuensinya, angka DPformer desain 5 pada h = 1 di seed utama (42) tampak wajar (4,83×10⁻⁵), tetapi **sebaran antar seed besar** (rata-rata 5 seed 5,8×10⁻⁵, SD 2,6×10⁻⁵). DPformer sebaiknya dilaporkan dengan rentang seed, bukan angka satu seed.
 
 ### 10.3 Sensitivitas harga pembaruan terakhir
 
@@ -741,7 +737,7 @@ Menurut blok:
 - Riwayat Antam sendiri kecil pada h = 1 (6,5–15,6 %).
 - Pada DPformer h = 5, premium Antam memuat 32,6 %. Premium adalah **level** yang bergerak lambat, bukan return, jadi pada horizon menengah ia bisa berfungsi sebagai penanda rezim.
 
-**Batas penafsiran.** Shapley menjelaskan perilaku model, bukan sebab-akibat. GC dan GLD sangat berkorelasi (0,903), jadi pembagian kredit di antara keduanya bisa berpindah-pindah. Hanya 100 baris dan tiga model yang dijelaskan. Tulis sebagai "model bergantung pada", bukan "emas menyebabkan".
+**Batas penafsiran.** Shapley menjelaskan perilaku model, bukan sebab-akibat. GC dan GLD sangat berkorelasi (0,903), jadi pembagian kredit di antara keduanya bisa berpindah-pindah. Hanya 100 baris dan tiga model yang dijelaskan. Formulasi yang tepat adalah "model bergantung pada", bukan "emas menyebabkan".
 
 ---
 
@@ -760,9 +756,9 @@ Penyederhanaan algoritma pencarian burung pipit (sparrow search) dengan **satu t
 | Evaluasi / iterasi | 711 / 38 | 401 / 21 |
 | Berhenti dini | ya | ya |
 
-Pengamatan yang perlu ditulis jujur:
+Pengamatan yang perlu dicatat:
 
-- **Permukaan fitness sangat datar.** Median seluruh evaluasi hanya 0,4–1,1 % di atas yang terbaik, jadi penyetelan hampir tidak berpengaruh. Jangan menulis "MOSSA meningkatkan DPformer"; datanya tidak menunjukkan itu (Gambar 15).
+- **Permukaan fitness sangat datar.** Median seluruh evaluasi hanya 0,4–1,1 % di atas yang terbaik, jadi penyetelan hampir tidak berpengaruh. Klaim "MOSSA meningkatkan DPformer" tidak didukung data (Gambar 15).
 - Pada desain 2, laju belajar terbaik menempel pada **batas atas** rentang (0,01); pencarian ingin lebih besar, tetapi rentang dibatasi. Karena fitness datar, dampaknya kecil.
 - Hiperparameter disetel pada **h = 20** lalu dipakai untuk semua horizon (termasuk h = 1 dan 5).
 - Karena hanya DPformer yang disetel dan ia tetap bukan yang terbaik, posisinya tidak bisa dijelaskan dengan "kurang disetel dibanding model lain".
@@ -785,13 +781,13 @@ Statistik 275 sel DL utama:
 | PatchTST | 4 | 2–12 | 14 | 57 |
 | Transformer | 2 | 1–20 | 12 | 42 |
 
-- **48,0 % sel DL (132 dari 275) mencapai validasi terbaik pada epoch 1–2**, dan 65,1 % pada epoch ≤ 5. Pada h = 1 porsinya 21,8 %; pada h = 5, 10, 20, 30 antara 50,9 % dan 58,2 %. Pada horizon menengah dan panjang, sinyal lemah: model rekuren besar (4–8 juta parameter pada sekitar 2.100 baris latih) belajar yang bisa dipelajari dalam satu atau dua epoch lalu mulai menghafal. Hasil DL pada h ≥ 5 karena itu sangat bergantung pada penghentian dini dan set validasi; hati-hati menafsirkan peringkat antar model DL.
+- **48,0 % sel DL (132 dari 275) mencapai validasi terbaik pada epoch 1–2**, dan 65,1 % pada epoch ≤ 5. Pada h = 1 porsinya 21,8 %; pada h = 5, 10, 20, 30 antara 50,9 % dan 58,2 %. Pada horizon menengah dan panjang, sinyal lemah: model rekuren besar (4–8 juta parameter pada sekitar 2.100 baris latih) belajar yang bisa dipelajari dalam satu atau dua epoch lalu mulai menghafal. Hasil DL pada h ≥ 5 karena itu sangat bergantung pada penghentian dini dan set validasi; penafsiran peringkat antar model DL pada horizon tersebut perlu dilakukan dengan cermat.
 - **NLinear** menjalankan seluruh 100 epoch pada 21 dari 25 selnya dan DLinear pada 6 dari 25 (model kecil, belum tentu konvergen penuh). Batas 100 epoch bisa membatasi keduanya. Namun NLinear justru sering di peringkat atas DL (juara DL pada h = 20 di desain 4 dan 5, dan pada h = 30 di desain 5), jadi batas ini tampaknya tidak merugikan hasil.
 - Waktu hitung: BiLSTM paling mahal (247 detik per sel), LSTM-Attention paling murah (15 detik).
 
 ### 12.3 Penyimpangan terdokumentasi dari jurnal acuan
 
-- **DPformer:** kode memakai patch tumpang tindih (panjang 2, langkah 1); jurnal memakai patch tanpa tumpang tindih. Keputusan untuk mengikuti jurnal atau mempertahankan kode ada padamu. Bila ingin mengubahnya, kabari saya sebelum menyentuh kode, karena seluruh hasil DPformer (MOSSA, sel utama, walk-forward, seed, Shapley) harus dihitung ulang dengan urutan yang benar.
+- **DPformer:** kode memakai patch tumpang tindih (panjang 2, langkah 1); jurnal memakai patch tanpa tumpang tindih. Keputusan untuk mengikuti jurnal atau mempertahankan kode perlu didiskusikan dengan pembimbing. Bila diubah, seluruh hasil DPformer (MOSSA, sel utama, walk-forward, seed, Shapley) harus dihitung ulang dengan urutan yang benar.
 - **MOSSA:** disederhanakan menjadi satu tujuan (MSE validasi) dan satu horizon (h = 20); bukan implementasi penuh jurnal.
 - **Lebar unit dan batch:** mengikuti Tabel 3 jurnal bila jurnal memberi angka.
 
@@ -809,9 +805,9 @@ Statistik 275 sel DL utama:
 6. **Tidak ada keluarga model (DL atau ML) yang unggul konsisten.** Peringkat berubah ketika desain berubah (korelasi peringkat desain 4 dan 5 pada h = 1: 0,29), dan sebagian besar model tidak dapat dibedakan secara statistik (MCS 14–20 dari 21).
 7. **Hasilnya tidak berasal dari kebocoran informasi:** audit kelahiran 0 pelanggaran, uji mutasi 30 dari 30, plasebo lolos, dan Pilot 0 hanya memakai data latih dan validasi.
 
-### 13.2 Jangan diklaim, dan kalimat penggantinya
+### 13.2 Klaim yang tidak didukung data, dan kalimat penggantinya
 
-| Jangan menulis | Tulis |
+| Hindari | Gunakan |
 |:---|:---|
 | "Waktu berpengaruh signifikan terhadap akurasi" (sebagai jawaban Q1) | "Efek waktu tanpa informasi emas dunia kecil (median rasio 0,954; 9 dari 21 model lolos), sehingga Q1 tidak didukung menurut aturan keputusan yang dikunci. Efek waktu besar hanya bila emas dunia ikut dibaca (0,384)." Walk-forward (0,876; 6 dari 6 blok) boleh disebut sebagai pendukung arah, dengan catatan efeknya melemah pada blok akhir |
 | "Ramalan satu hari ke depan membaik 58 %" | "Pada W2 (informasi sampai 06.00 WIB hari berikutnya), ramalan return h = 1 membaik 58 %; pada praktiknya ini peramalan beberapa jam sebelum pembaruan pertama harga Antam" |
@@ -823,7 +819,7 @@ Statistik 275 sel DL utama:
 | "Hasil berlaku umum" | "Pada periode uji Juli 2023–Juli 2026" (dan sebut walk-forward sebagai bukti tambahan) |
 | "Masuk jurnal Scopus Q2" | "Target venue: Scopus Q2, berdasarkan ambang Pilot 0 (rencana, bukan jaminan)" |
 
-### 13.3 Keterbatasan yang harus ditulis
+### 13.3 Keterbatasan yang perlu dicantumkan
 
 **Rancangan dan statistik**
 
@@ -905,22 +901,22 @@ Gambar yang paling cocok untuk bab hasil: 01, 02, 03 (h = 1), 08, 10, 11, 19; un
 
 ## 15. Cara memeriksa ulang
 
-Dokumen ini tidak perlu dijalankan. Bila ingin memeriksa ulang hasil di komputermu:
+Dokumen ini tidak perlu dijalankan. Untuk memeriksa ulang hasil:
 
 1. Buka VS Code, lalu buka folder `C:\Users\wildnrfm\Downloads\antam_forecasting_fiks`.
 2. Buka berkas `notebooks\12_final_integrity.ipynb`. Pilih kernel `antam` di pojok kanan atas.
 3. Klik **Run All**. Hasil yang benar: baris terakhir keluaran `FINAL INTEGRITY PASSED`, dan tidak ada baris berawalan `[FAIL]`.
 4. Untuk memeriksa satu angka di dokumen ini, buka berkas CSV yang disebut di Bagian 14 (misalnya `outputs\tables\table_effects_summary.csv`) dan cocokkan barisnya.
 
-Jangan menjalankan ulang notebook 03 sampai 10 kecuali memang ingin menghitung ulang semuanya: mengubah `src\config.py` membuat seluruh sel dianggap basi.
+Catatan: notebook 03 sampai 10 tidak perlu dijalankan ulang kecuali memang ingin menghitung ulang semuanya, karena mengubah `src\config.py` membuat seluruh sel dianggap basi.
 
 ---
 
 ## 16. Langkah berikut yang disarankan
 
 1. **Urutan bab hasil:** desain dan audit jam (Bagian 5) → Q2 → Q1 (jujur, dengan walk-forward sebagai pendukung) → Q3 → tiga pandangan peringkat → ketahanan → Shapley → keterbatasan (Bagian 13.3).
-2. **Bahan untuk Bu Yuni** (hal yang perlu diputuskan bersama): (a) apakah W2 pada h = 1 disebut "nowcast semalam" dalam judul dan abstrak; (b) cara melaporkan Q1 yang tidak didukung menurut aturan tetapi didukung walk-forward; (c) apakah DPformer memakai patch tumpang tindih (kode) atau tanpa tumpang tindih (jurnal); (d) target venue sebagai rencana; (e) sumber harga Antam: grafik resmi logammulia.com, bukan kompilasi pihak ketiga.
-3. **Bila mau, saya bisa lanjut dengan:** draf bab hasil (dalam bentuk dokumen yang bisa kamu sunting), tabel dan gambar final siap tempel, atau perhitungan ulang DPformer dengan patch sesuai jurnal bila itu keputusanmu.
+2. **Bahan diskusi dengan pembimbing** (hal yang perlu diputuskan bersama): (a) apakah W2 pada h = 1 disebut "nowcast semalam" dalam judul dan abstrak; (b) cara melaporkan Q1 yang tidak didukung menurut aturan tetapi didukung walk-forward; (c) apakah DPformer memakai patch tumpang tindih (kode) atau tanpa tumpang tindih (jurnal); (d) target venue sebagai rencana; (e) sumber harga Antam: grafik resmi logammulia.com, bukan kompilasi pihak ketiga.
+3. **Kemungkinan langkah lanjutan:** draf bab hasil, tabel dan gambar final siap tempel, atau perhitungan ulang DPformer dengan patch sesuai jurnal bila diputuskan demikian.
 
 ---
 
